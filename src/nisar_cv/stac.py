@@ -3,6 +3,8 @@ from pathlib import Path
 import pystac
 from osgeo import gdal, osr
 
+gdal.UseExceptions()
+
 from nisar_cv.aws import get_content_type
 from nisar_cv.gcov import acquisition_date, acquisition_frame
 
