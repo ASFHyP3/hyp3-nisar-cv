@@ -152,13 +152,12 @@ def main() -> None:
         frame=frame_number,
         relativeOrbit=relative_orbit,
         flightDirection=orbit_direction,
+        frameCoverage="FULL",
     )
     granule_names = [product.properties["sceneName"] for product in search_results]
-    # search for only full frame granules
-    granules = [granule for granule in granule_names if granule.split("_")[-3] == "F"]
-    logger.info(f"processing granules: {granules}")
+    logger.info(f"processing granules: {granule_names}")
     result = process.process_cv(
-        granules,
+        granule_names,
         pol=args.pol,
         subset_wkt=args.subset,
         water_thresh_db=args.water_threshold_db,
@@ -170,9 +169,10 @@ def main() -> None:
         )
     result.outputs.append(
         create_nisar_cv_stac_item(
-            granules, result.outputs, args.bucket, args.bucket_prefix
+            granule_names, result.outputs, args.bucket, args.bucket_prefix
         )
     )
+
     if args.bucket:
         for file in result.outputs:
             upload_file_to_s3(file, args.bucket, args.bucket_prefix)
