@@ -11,6 +11,7 @@ import requests
 import xarray as xr
 from numpy import typing as npt
 from osgeo import gdal, gdal_array, ogr, osr
+
 gdal.UseExceptions()
 
 DATA_DIR = Path("data")
