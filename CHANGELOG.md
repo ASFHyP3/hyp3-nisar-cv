@@ -3,6 +3,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.3.0]
+### Changed
+  - command line interface now expects a single combined stack_id parameter instead of separate relative orbit,
+    orbit direction, and frame number parameters.
+    
 ## [0.2.1]
 
 ### Changed
