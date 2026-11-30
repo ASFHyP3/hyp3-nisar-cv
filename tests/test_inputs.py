@@ -4,19 +4,23 @@ from nisar_cv.__main__ import stack_id
 
 
 def test_3_digit_stack_id():
-    assert stack_id('047_A_022') == (47, 'ASCENDING', 22)
+    assert stack_id("047_A_022") == (47, "ASCENDING", 22)
+
 
 def test_2_digit_stack_id():
-    assert stack_id('47_A_22') == (47, 'ASCENDING', 22)
+    assert stack_id("47_A_22") == (47, "ASCENDING", 22)
+
 
 def test_invalid_relative_orbit():
-    with pytest.raises(AssertionError):
-        stack_id('0000_A_22')
+    with pytest.raises(ValueError):
+        stack_id("0000_A_22")
+
 
 def test_invalid_frame_number():
-    with pytest.raises(AssertionError):
-        stack_id('047_A_0')
+    with pytest.raises(ValueError):
+        stack_id("047_A_0")
+
 
 def test_invalid_direction():
     with pytest.raises(ValueError):
-        stack_id('47_B_22')
+        stack_id("47_B_22")

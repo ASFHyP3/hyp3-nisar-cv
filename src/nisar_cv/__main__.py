@@ -38,15 +38,17 @@ def stack_id(stack_id_str: str) -> tuple[int, str, int]:
 
 
 def validate_relative_orbit(relative_orbit: int) -> None:
-    assert RELATIVE_ORBIT_MIN <= relative_orbit <= RELATIVE_ORBIT_MAX, (
-        f"Relative orbit number must be between {RELATIVE_ORBIT_MIN} and {RELATIVE_ORBIT_MAX}"
-    )
+    if not RELATIVE_ORBIT_MIN <= relative_orbit <= RELATIVE_ORBIT_MAX:
+        raise ValueError(
+            f"Relative orbit number must be between {RELATIVE_ORBIT_MIN} and {RELATIVE_ORBIT_MAX}"
+        )
 
 
 def validate_frame_number(frame_number: int) -> None:
-    assert FRAME_NUMBER_MIN <= frame_number <= FRAME_NUMBER_MAX, (
-        f"Frame number must be between {FRAME_NUMBER_MIN} and {FRAME_NUMBER_MAX}"
-    )
+    if not FRAME_NUMBER_MIN <= frame_number <= FRAME_NUMBER_MAX:
+        raise ValueError(
+            f"Frame number must be between {FRAME_NUMBER_MIN} and {FRAME_NUMBER_MAX}"
+        )
 
 
 def string_is_true(s: str) -> bool:
@@ -59,7 +61,7 @@ def string_null_to_none(s: str) -> str | None:
     return s
 
 
-def date(date_str: str) -> datetime:
+def datetime_from_string(date_str: str) -> datetime:
     return datetime.strptime(date_str, "%Y-%m-%d")
 
 
@@ -69,11 +71,13 @@ def build_hyp3_nisar_cv_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "start_date",
-        type=date,
+        type=datetime_from_string,
         help="Start date of CV calculation in YYYY-MM-DD format",
     )
     parser.add_argument(
-        "end_date", type=date, help="End date of CV calculation in YYYY-MM-DD format"
+        "end_date",
+        type=datetime_from_string,
+        help="End date of CV calculation in YYYY-MM-DD format",
     )
     parser.add_argument(
         "stack_id",
