@@ -12,10 +12,10 @@ mamba activate nisar-cv
 
 The HyP3-NISAR-CV plugin provides a workflow (accessible directly in Python or via a CLI) for creating coefficient of variation maps and crop area identification from a list of NISAR granules.
 
-Pass a start and end date, and NISAR relative orbit, orbit direction, and track frame number, plus optional polarization, subset, and crop area
+Pass a start and end date, and NISAR stack id, plus optional polarization, subset, and crop area
 parameters:
 ```
-nisar_cv 2026-06-24 2026-08-12 148 A 024 --subset 'POLYGON((-91.2399 45.1589,-90.7532 45.1589,-90.7532 45.4609,-91.2399 
+nisar_cv 2026-06-24 2026-08-12 148_A_024 --subset 'POLYGON((-91.2399 45.1589,-90.7532 45.1589,-90.7532 45.4609,-91.2399 
 45.4609,-91.2399 45.1589))' --bucket-prefix 'test-stac' --bucket 'nisar-bridge-demo-nisar-cv' --crop-area 'true'
 ```
 
