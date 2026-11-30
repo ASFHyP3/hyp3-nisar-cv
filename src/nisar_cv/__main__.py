@@ -2,6 +2,7 @@
 
 import argparse
 import logging
+import re
 from datetime import datetime, timedelta
 
 import asf_search
@@ -21,6 +22,8 @@ FRAME_NUMBER_MAX = 176
 
 
 def stack_id(stack_id_str: str) -> tuple[int, str, int]:
+    if re.fullmatch("^[0-9]{1,3}_[AD]_[0-9]{1,3}$", stack_id_str) is None:
+        raise ValueError(f"Invalid stack id format: {stack_id_str}")
     frame_identifiers = stack_id_str.split("_")
     relative_orbit = int(frame_identifiers[0])
     orbit_abbreviation = frame_identifiers[1]
