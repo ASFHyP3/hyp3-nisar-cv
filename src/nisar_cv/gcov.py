@@ -82,7 +82,12 @@ def stream_gcov_layer(
     """Read one frequency A covariance layer from a GCOV file, optionally subset to a WGS84 WKT geometry.
     Pixels the GCOV mask flags as invalid (partially focused, e.g. transmit gaps) or outside the
     acquisition are set to NaN."""
-    with fs.open(path=access_url, cache_type="background", block_size=BLOCK_SIZE, cache_options={"maxblocks": 64}) as f:
+    with fs.open(
+        path=access_url,
+        cache_type="background",
+        block_size=BLOCK_SIZE,
+        cache_options={"maxblocks": 64},
+    ) as f:
         kwargs: dict[str, Any] = {"group": GCOV_GRID_PATH}
         with xr.open_datatree(
             f, engine="h5netcdf", decode_timedelta=False, phony_dims="access", **kwargs
