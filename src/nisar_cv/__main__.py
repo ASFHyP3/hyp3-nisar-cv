@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timedelta
 
 import asf_search
+from asf_search import ASFSearchResults
 
 from nisar_cv import process
 from nisar_cv.aws import upload_file_to_s3
@@ -19,7 +20,6 @@ RELATIVE_ORBIT_MIN = 1
 RELATIVE_ORBIT_MAX = 173
 FRAME_NUMBER_MIN = 1
 FRAME_NUMBER_MAX = 176
-
 
 def select_latest_crid(granule_names: list[str]) -> list[str]:
     latest_crid_granules: dict[str, str] = {}
@@ -35,6 +35,25 @@ def select_latest_crid(granule_names: list[str]) -> list[str]:
             latest_crid_granules[date] = name
     return list(latest_crid_granules.values())
 
+def filter_ur_products(granule_names: list[str]) -> list[str]:
+    preferred_granules = {}
+    for name in granule_names:
+        split_name = name.split("_")
+        date = split_name[11][:8]
+        processing_type = split_name[2]
+        if processing_type not in ['PR', 'UR']:
+            logger.warning(f'Processing Type {processing_type} is not supported.')
+        elif date in preferred_granules:
+            if processing_type == 'PR':
+                preferred_granules[date] = name
+        else:
+            preferred_granules[date] = name
+    return list(preferred_granules.values())
+
+def get_unique_products(granule_names: list[str]):
+    granule_names = filter_ur_products(granule_names)
+    granule_names = select_latest_crid(granule_names)
+    return granule_names
 
 def stack_id(stack_id_str: str) -> tuple[int, str, int]:
     if re.fullmatch("^[0-9]{1,3}_[AD]_[0-9]{1,3}$", stack_id_str) is None:
@@ -175,9 +194,10 @@ def main() -> None:
         relativeOrbit=relative_orbit,
         flightDirection=orbit_direction,
         frameCoverage="FULL",
+        productionConfiguration= ['PR', 'UR']
     )
     granule_names = [product.properties["sceneName"] for product in search_results]
-    granule_names = select_latest_crid(granule_names)
+    granule_names = get_unique_products(granule_names)
     logger.info(f"processing granules: {granule_names}")
     result = process.process_cv(
         granule_names,
