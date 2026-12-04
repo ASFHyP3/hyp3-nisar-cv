@@ -9,8 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Changed data type of n_valid and n_water arrays from `uint16` to `uint8` to reduce memory usage
 - Increased fsspec cache `maxblocks` to eliminate duplicate block fetches when loading mask layer
-- If multiple granules exist for an acquisition on the same date, only one will be used. PR products are preferred over
-  UR over OD, and within the preferred product type the granule with the highest CRID version will be used.
+- If multiple granules exist for an acquisition on the same date, only one will be used:
+    - Prefer PR products over UR over OD
+    - Then prefer the granule with the highest CRID
+    - Then prefer the granule with the highest product counter
 
 ## [0.3.0]
 

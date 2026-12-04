@@ -24,11 +24,13 @@ FRAME_NUMBER_MAX = 176
 
 def granule_priority(granule):
     # prefer PR products over UR products over OD products
-    # within the preferred product type, prefer the granule with the highest CRID version
+    # then prefer the granule with the highest CRID version
+    # then prefer the granule with the highest product counter
     product_type = granule.split("_")[2]
     weights = {"PR": 3, "UR": 2, "OD": 1}
     crid = granule.split("_")[13][2:]
-    return f"{weights[product_type]}_{crid}"
+    counter = granule.split("_")[-1]
+    return f"{weights[product_type]}_{crid}_{counter}"
 
 
 def get_unique_products(granule_names: list[str]):
