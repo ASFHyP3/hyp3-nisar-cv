@@ -3,6 +3,7 @@
 import argparse
 import logging
 import re
+from collections import defaultdict
 from datetime import datetime, timedelta
 
 import asf_search
@@ -21,41 +22,22 @@ FRAME_NUMBER_MIN = 1
 FRAME_NUMBER_MAX = 176
 
 
-def select_latest_crid(granule_names: list[str]) -> list[str]:
-    latest_crid_granules: dict[str, str] = {}
-    for name in granule_names:
-        split_name = name.split("_")
-        date = split_name[11][:8]
-        crid = split_name[13][2:]
-        if date in latest_crid_granules:
-            last_crid = latest_crid_granules[date].split("_")[13][2:]
-            if crid > last_crid:
-                latest_crid_granules[date] = name
-        else:
-            latest_crid_granules[date] = name
-    return list(latest_crid_granules.values())
-
-
-def filter_ur_products(granule_names: list[str]) -> list[str]:
-    preferred_granules = {}
-    for name in granule_names:
-        split_name = name.split("_")
-        date = split_name[11][:8]
-        processing_type = split_name[2]
-        if processing_type not in ["PR", "UR"]:
-            logger.warning(f"Processing Type {processing_type} is not supported.")
-        elif date in preferred_granules:
-            if processing_type == "PR":
-                preferred_granules[date] = name
-        else:
-            preferred_granules[date] = name
-    return list(preferred_granules.values())
+def granule_priority(granule):
+    # prefer PR products over UR products over OD products
+    # within the preferred product type, prefer the granule with the highest CRID version
+    product_type = granule.split("_")[2]
+    weights = {"PR": 3, "UR": 2, "OD": 1}
+    crid = granule.split("_")[13][2:]
+    return f"{weights[product_type]}_{crid}"
 
 
 def get_unique_products(granule_names: list[str]):
-    granule_names = filter_ur_products(granule_names)
-    granule_names = select_latest_crid(granule_names)
-    return granule_names
+    # filter list of granules to at most one granule per acquisition date
+    dates = defaultdict(list)
+    for name in granule_names:
+        date = name.split("_")[11][:8]
+        dates[date].append(name)
+    return [max(granules, key=granule_priority) for granules in dates.values()]
 
 
 def stack_id(stack_id_str: str) -> tuple[int, str, int]:
