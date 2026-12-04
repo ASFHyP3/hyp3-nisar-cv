@@ -26,9 +26,9 @@ def select_latest_crid(granule_names: list[str]) -> list[str]:
     for name in granule_names:
         split_name = name.split("_")
         date = split_name[11][:8]
-        crid = split_name[13]
+        crid = split_name[13][2:]
         if date in latest_crid_granules:
-            last_crid = latest_crid_granules[date].split("_")[13]
+            last_crid = latest_crid_granules[date].split("_")[13][2:]
             if crid > last_crid:
                 latest_crid_granules[date] = name
         else:
