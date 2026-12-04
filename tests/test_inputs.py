@@ -1,7 +1,17 @@
 import pytest
 
-from nisar_cv.__main__ import stack_id
+from nisar_cv.__main__ import stack_id, select_latest_crid
 
+def test_latest_crid():
+    granule_names = ['NISAR_L2_PR_GCOV_036_119_A_023_2005_DHDH_M_20261125T104050_20261125T104120_P05036_N_F_J_001',
+                     'NISAR_L2_PR_GCOV_036_119_A_023_2005_DHDH_M_20261125T104050_20261125T104120_P05037_N_F_J_001',
+                     'NISAR_L2_PR_GCOV_036_119_A_023_2005_DHDH_M_20261126T104050_20261125T104120_P05036_N_F_J_001',
+                     ]
+    latest_crids = select_latest_crid(granule_names)
+    assert sorted(latest_crids) == [
+        'NISAR_L2_PR_GCOV_036_119_A_023_2005_DHDH_M_20261125T104050_20261125T104120_P05037_N_F_J_001',
+        'NISAR_L2_PR_GCOV_036_119_A_023_2005_DHDH_M_20261126T104050_20261125T104120_P05036_N_F_J_001',
+    ]
 
 def test_3_digit_stack_id():
     assert stack_id("047_A_022") == (47, "ASCENDING", 22)

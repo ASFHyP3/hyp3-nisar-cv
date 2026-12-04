@@ -10,7 +10,6 @@ import asf_search
 from nisar_cv import process
 from nisar_cv.aws import upload_file_to_s3
 from nisar_cv.stac import create_nisar_cv_stac_item
-
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -19,6 +18,21 @@ RELATIVE_ORBIT_MIN = 1
 RELATIVE_ORBIT_MAX = 173
 FRAME_NUMBER_MIN = 1
 FRAME_NUMBER_MAX = 176
+
+def select_latest_crid(granule_names: list[str]) -> list[str]:
+    latest_crid_granules: dict[str,str] = {}
+    for name in granule_names:
+        split_name = name.split('_')
+        date = split_name[11][:8]
+        crid = split_name[13]
+        if date in latest_crid_granules.keys():
+            last_crid = latest_crid_granules[date].split('_')[13]
+            if crid > last_crid:
+                latest_crid_granules[date] = name
+        else:
+            latest_crid_granules[date] = name
+    return list(latest_crid_granules.values())
+
 
 
 def stack_id(stack_id_str: str) -> tuple[int, str, int]:
@@ -162,6 +176,7 @@ def main() -> None:
         frameCoverage="FULL",
     )
     granule_names = [product.properties["sceneName"] for product in search_results]
+    granule_names = select_latest_crid(granule_names)
     logger.info(f"processing granules: {granule_names}")
     result = process.process_cv(
         granule_names,
