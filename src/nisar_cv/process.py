@@ -32,7 +32,7 @@ class WelfordCV:
             water_thresh_db / 10
         )  # compare in linear power, skip log10 of the layer
         self.n_valid: npt.NDArray[np.floating] = np.zeros(
-            shape, np.uint16
+            shape, np.uint8
         )  # valid-sample count per pixel
         self.mean: npt.NDArray[np.floating] = np.zeros(
             shape, np.float32
@@ -41,7 +41,7 @@ class WelfordCV:
             shape, np.float32
         )  # running sum of squared deviations
         self.n_water: npt.NDArray[np.floating] = np.zeros(
-            shape, np.uint16
+            shape, np.uint8
         )  # acquisitions at or below the water threshold
         self.n_layers = 0
 

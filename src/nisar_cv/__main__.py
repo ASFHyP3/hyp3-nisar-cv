@@ -3,6 +3,7 @@
 import argparse
 import logging
 import re
+from collections import defaultdict
 from datetime import datetime, timedelta
 
 import asf_search
@@ -19,6 +20,26 @@ RELATIVE_ORBIT_MIN = 1
 RELATIVE_ORBIT_MAX = 173
 FRAME_NUMBER_MIN = 1
 FRAME_NUMBER_MAX = 176
+
+
+def granule_priority(granule):
+    # prefer PR products over UR products over OD products
+    # then prefer the granule with the highest CRID version
+    # then prefer the granule with the highest product counter
+    product_type = granule.split("_")[2]
+    weights = {"PR": 3, "UR": 2, "OD": 1}
+    crid = granule.split("_")[13][2:]
+    counter = granule.split("_")[-1]
+    return f"{weights[product_type]}_{crid}_{counter}"
+
+
+def get_unique_products(granule_names: list[str]):
+    # filter list of granules to at most one granule per acquisition date
+    dates = defaultdict(list)
+    for name in granule_names:
+        date = name.split("_")[11][:8]
+        dates[date].append(name)
+    return [max(granules, key=granule_priority) for granules in dates.values()]
 
 
 def stack_id(stack_id_str: str) -> tuple[int, str, int]:
@@ -160,8 +181,10 @@ def main() -> None:
         relativeOrbit=relative_orbit,
         flightDirection=orbit_direction,
         frameCoverage="FULL",
+        productionConfiguration=["PR", "UR"],
     )
     granule_names = [product.properties["sceneName"] for product in search_results]
+    granule_names = get_unique_products(granule_names)
     logger.info(f"processing granules: {granule_names}")
     result = process.process_cv(
         granule_names,
