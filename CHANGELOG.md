@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Prefer PR products over UR over OD
     - Then prefer the granule with the highest CRID
     - Then prefer the granule with the highest product counter
-- A "granules" field listing the granules used in processing has been added to the STAC item
+- An "input_granules" field listing the granules used in processing has been added to the STAC item
 
 ## [0.3.0]
 
