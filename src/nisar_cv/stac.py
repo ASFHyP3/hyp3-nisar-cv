@@ -120,9 +120,7 @@ def create_nisar_cv_stac_item(
     start_datetime = min(granule_dates)
     end_datetime = max(granule_dates)
     mid_datetime = start_datetime + (end_datetime - start_datetime) / 2
-    properties = {
-        "frames": list(granule_frames),
-    }
+    properties = {"frames": list(granule_frames), "input_granules": granules}
     stac_item = pystac.Item(
         id=stac_id,
         stac_extensions=[
