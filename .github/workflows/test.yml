@@ -18,4 +18,5 @@ jobs:
       contents: read
     with:
       local_package_name: nisar_cv
-      python_versions: "3.14"
+      python_versions: >-
+        ["3.14"]
