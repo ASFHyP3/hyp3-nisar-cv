@@ -5,6 +5,16 @@
 
 version: 2
 updates:
+  - package-ecosystem: conda
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - bumpless
+    groups:
+      github-actions-deps:
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -15,4 +25,3 @@ updates:
       github-actions-deps:
         patterns:
           - "*"
-
