@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.1]
 
+### Added
+- Dependabot updates for `conda` dependencies
+
 ### Changed
 - Changed data type of n_valid and n_water arrays from `uint16` to `uint8` to reduce memory usage
 - Increased fsspec cache `maxblocks` to eliminate duplicate block fetches when loading mask layer
@@ -13,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Prefer PR products over UR over OD
     - Then prefer the granule with the highest CRID
     - Then prefer the granule with the highest product counter
+- An "input_granules" field listing the granules used in processing has been added to the STAC item
 
 ## [0.3.0]
 

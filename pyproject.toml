@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "nisar_cv"
 description = "Coefficient of variation and crop area from NISAR GCOV time series."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 # Dependencies are managed in environment.yml (gdal comes from conda-forge)
 dependencies = []
 

@@ -19,4 +19,4 @@ jobs:
     with:
       local_package_name: nisar_cv
       python_versions: >-
-        ["3.12", "3.13", "3.14"]
+        ["3.14"]
