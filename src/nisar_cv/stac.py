@@ -119,7 +119,7 @@ def create_nisar_cv_stac_item(
     try:
         stac_url = get_download_url(bucket, key)
     except Exception:
-        stac_url = str(stac_path)
+        stac_url = f'https://{bucket}.s3.myRegion.amazonaws.com/{key}'
 
     # find bounding box which includes all files
     for product_path in product_paths:
