@@ -119,7 +119,7 @@ def create_nisar_cv_stac_item(
     try:
         stac_url = get_download_url(bucket, key)
     except Exception:
-        stac_url = stac_path
+        stac_url = str(stac_path)
 
     # find bounding box which includes all files
     for product_path in product_paths:
@@ -156,14 +156,15 @@ def create_nisar_cv_stac_item(
         bbox=bounding_box,
         properties=properties,
         # collection="nisar-cv", #not currently defined, will be defined in the future
-        href=str(stac_url),
         assets=assets,
         datetime=mid_datetime,
         start_datetime=start_datetime,
         end_datetime=end_datetime,
     )
-    stac_s3_link = pystac.Link(rel='alternate', target=stac_s3)
-    stac_item.add_links([stac_s3_link])
+    stac_url_link = pystac.Link(rel='self', target = stac_url, media_type='application/geo+json')
+    stac_s3_link = pystac.Link(rel='alternate', target=stac_s3, media_type='application/geo+json')
+    stac_item.add_links([stac_url_link,stac_s3_link])
+
     stac_item.validate()
     pystac.write_file(stac_item, dest_href=stac_path)
     return stac_path
