@@ -1,12 +1,28 @@
+import urllib
+from os import environ
 from pathlib import Path
 
+import boto3
 import pystac
+from botocore.exceptions import ClientError
 from osgeo import gdal, osr
 
 gdal.UseExceptions()
+S3_CLIENT = boto3.client("s3")
+import os
 
 from nisar_cv.aws import get_content_type
 from nisar_cv.gcov import acquisition_date, acquisition_frame
+
+
+def get_download_url(bucket: str, key: str) -> str:
+    if (bucket == environ["BUCKET"]) and (
+        distribution_url := os.getenv("DISTRIBUTION_URL")
+    ):
+        return urllib.parse.urljoin(distribution_url, key)
+
+    region = S3_CLIENT.head_bucket(Bucket=bucket)["BucketRegion"]
+    return f"https://{bucket}.s3.{region}.amazonaws.com/{key}"
 
 
 def build_nisar_cv_asset(
@@ -103,9 +119,14 @@ def create_nisar_cv_stac_item(
     stac_file = f"{stac_id}.stac.json"
     stac_path = Path("./output") / stac_file
     key = str(Path(prefix) / stac_file)
-    stac_url = f"s3://{bucket}/{key}"
+    stac_s3 = f"s3://{bucket}/{key}"
     file_list = []
     assets = {}
+
+    try:
+        stac_url = get_download_url(bucket, key)
+    except KeyError, ClientError:
+        stac_url = f"https://{bucket}.s3.myRegion.amazonaws.com/{key}"
 
     # find bounding box which includes all files
     for product_path in product_paths:
@@ -142,12 +163,19 @@ def create_nisar_cv_stac_item(
         bbox=bounding_box,
         properties=properties,
         # collection="nisar-cv", #not currently defined, will be defined in the future
-        href=str(stac_url),
         assets=assets,
         datetime=mid_datetime,
         start_datetime=start_datetime,
         end_datetime=end_datetime,
     )
+    stac_url_link = pystac.Link(
+        rel="self", target=stac_url, media_type="application/geo+json"
+    )
+    stac_s3_link = pystac.Link(
+        rel="alternate", target=stac_s3, media_type="application/geo+json"
+    )
+    stac_item.add_links([stac_url_link, stac_s3_link])
+
     stac_item.validate()
     pystac.write_file(stac_item, dest_href=stac_path)
     return stac_path
