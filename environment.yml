@@ -3,7 +3,7 @@ channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - python=3.14.10
+  - python=3.15.2
   - pip=26.3
   # For running
   - asf_search=14.1.1
