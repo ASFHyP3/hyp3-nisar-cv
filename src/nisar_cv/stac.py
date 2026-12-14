@@ -2,7 +2,7 @@ from pathlib import Path
 
 import boto3
 import pystac
-from botocore.exceptions import ClientError
+from botocore.exceptions import ClientError, NoCredentialsError, LoginError
 from osgeo import gdal, osr
 
 gdal.UseExceptions()
@@ -13,7 +13,10 @@ from nisar_cv.gcov import acquisition_date, acquisition_frame
 
 
 def get_download_url(bucket: str, key: str) -> str:
-    region = S3_CLIENT.head_bucket(Bucket=bucket)["BucketRegion"]
+    try:
+        region = S3_CLIENT.head_bucket(Bucket=bucket)["BucketRegion"]
+    except ClientError, NoCredentialsError, LoginError:
+        return f"https://{bucket}.s3.myRegion.amazonaws.com/{key}"
     return f"https://{bucket}.s3.{region}.amazonaws.com/{key}"
 
 
@@ -114,11 +117,8 @@ def create_nisar_cv_stac_item(
     stac_s3 = f"s3://{bucket}/{key}"
     file_list = []
     assets = {}
+    stac_url = get_download_url(bucket, key)
 
-    try:
-        stac_url = get_download_url(bucket, key)
-    except ClientError:
-        stac_url = f"https://{bucket}.s3.myRegion.amazonaws.com/{key}"
 
     # find bounding box which includes all files
     for product_path in product_paths:
