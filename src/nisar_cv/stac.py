@@ -1,5 +1,3 @@
-import urllib
-from os import environ
 from pathlib import Path
 
 import boto3
@@ -9,18 +7,12 @@ from osgeo import gdal, osr
 
 gdal.UseExceptions()
 S3_CLIENT = boto3.client("s3")
-import os
 
 from nisar_cv.aws import get_content_type
 from nisar_cv.gcov import acquisition_date, acquisition_frame
 
 
 def get_download_url(bucket: str, key: str) -> str:
-    if (bucket == environ["BUCKET"]) and (
-        distribution_url := os.getenv("DISTRIBUTION_URL")
-    ):
-        return urllib.parse.urljoin(distribution_url, key)
-
     region = S3_CLIENT.head_bucket(Bucket=bucket)["BucketRegion"]
     return f"https://{bucket}.s3.{region}.amazonaws.com/{key}"
 
@@ -125,7 +117,7 @@ def create_nisar_cv_stac_item(
 
     try:
         stac_url = get_download_url(bucket, key)
-    except KeyError, ClientError:
+    except ClientError:
         stac_url = f"https://{bucket}.s3.myRegion.amazonaws.com/{key}"
 
     # find bounding box which includes all files
