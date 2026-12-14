@@ -2,7 +2,7 @@ from pathlib import Path
 
 import boto3
 import pystac
-from botocore.exceptions import ClientError, NoCredentialsError, LoginError
+from botocore.exceptions import ClientError, LoginError, NoCredentialsError
 from osgeo import gdal, osr
 
 gdal.UseExceptions()
@@ -118,7 +118,6 @@ def create_nisar_cv_stac_item(
     file_list = []
     assets = {}
     stac_url = get_download_url(bucket, key)
-
 
     # find bounding box which includes all files
     for product_path in product_paths:
