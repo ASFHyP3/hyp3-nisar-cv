@@ -12,8 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - STAC 'self' link now points to object URL instead of S3 bucket
 
-### Fixed
-- STAC 'self' link correctly sets region.
 
 ## [0.3.1]
 
