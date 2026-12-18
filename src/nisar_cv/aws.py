@@ -33,6 +33,8 @@ def get_content_type(file_location: Path | str) -> str:
     content_type = guess_type(file_location)[0]
     if not content_type:
         content_type = "application/octet-stream"
+    if Path(file_location).suffix == ".tif":
+        content_type = "binary/octet-stream"
     return content_type
 
 
