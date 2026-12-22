@@ -3,16 +3,16 @@ channels:
   - conda-forge
   - nodefaults
 dependencies:
-  - python=3.14.10
+  - python=3.15.3
   - pip=26.3
   # For running
-  - asf_search=14.1.1
-  - gdal=3.13.3
+  - asf_search=14.1.2
+  - gdal=3.13.4
   - numpy=2.5.5
-  - boto3=1.44.19
+  - boto3=1.45.3
   - fsspec=2026.9.0
   - xarray=2026.12.0
-  - h5netcdf=1.8.3
+  - h5netcdf=1.9.0
   # For packaging, and testing
   - pytest=9.2.0
   - pytest-cov=7.1.0
@@ -26,6 +26,6 @@ dependencies:
   - pip:
     - -e .
     #for linting and type checking
-    - ruff==0.17.6
-    - mypy==2.4.1
+    - ruff==0.17.8
+    - mypy==2.5.0
     - pystac[validation]==1.16.1
