@@ -31,7 +31,7 @@ def get_tag_set(file_name: str) -> dict:
 
 def get_content_type(file_location: Path | str) -> str:
     content_type = guess_type(file_location)[0]
-    if not content_type:
+    if not content_type or content_type == "image/tiff":
         content_type = "application/octet-stream"
     return content_type
 
